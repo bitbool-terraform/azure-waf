@@ -1,0 +1,70 @@
+variable "name_prefix" {
+  type = string
+}
+
+variable "resource_group" {
+  type = string
+}
+
+variable "location" {
+  type = string
+}
+
+variable "trusted_ips" {
+  type    = list(string)
+  default = []
+}
+
+variable "client_ips" {
+  type    = list(string)
+  default = []
+}
+
+variable "policies" {
+  type = map(object({
+    access_level = string
+
+    bypass = optional(object({
+      trusted = optional(bool, false)
+      client  = optional(bool, false)
+    }), {})
+
+    custom_rules = optional(map(object({
+      name    = string
+      action  = string
+      enabled = optional(bool, true)
+
+      match_conditions = list(object({
+        operator           = string
+        match_values       = optional(list(string), [])
+        negation_condition = optional(bool, false)
+        transforms         = optional(list(string), [])
+
+        match_variables = list(object({
+          variable_name = string
+          selector      = optional(string)
+        }))
+      }))
+    })), {})
+  }))
+
+  validation {
+    condition = alltrue([
+      for policy in values(var.policies) :
+      contains(["trusted", "client"], policy.access_level)
+    ])
+
+    error_message = "Access level must be 'trusted' or 'client'."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for policy in values(var.policies) : [
+        for priority in keys(policy.custom_rules) :
+        can(regex("^(1[1-9]|2[1-9]|[3-9][0-9]|100)$", priority))
+      ]
+    ]))
+
+    error_message = "Custom priorities must be 11-19 or 21-100."
+  }
+}
