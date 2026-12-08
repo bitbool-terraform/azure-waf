@@ -10,6 +10,10 @@ variable "location" {
   type = string
 }
 
+variable "tags" {
+  default = {}
+}
+
 variable "trusted_ips" {
   type    = list(string)
   default = []

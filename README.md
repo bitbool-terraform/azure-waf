@@ -1,3 +1,12 @@
+# Changelog
+
+| Version    | Changes |
+| -------- | ------- |
+| v1.2.0  | Added tags. |
+| v1.1.0  | Added georestricted access modes. |
+| v1.0.0  | Basic Working. |
+
+
 # Access Modes
 
 |access_level	| Admission policy |

@@ -5,6 +5,8 @@ resource "azurerm_web_application_firewall_policy" "waf" {
   resource_group_name = var.resource_group
   location            = var.location
 
+  tags                = var.tags
+
   # Access control
   dynamic "custom_rules" {
 
