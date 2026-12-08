@@ -21,6 +21,63 @@
 **Azure documents that unknown geographic classifications may otherwise be admitted to avoid false positives. Explicit ZZ blocking rule implements our stricter security policy**
 
 
+
+```hcl
+module "azure-waf" {
+  source = "../bitbool-terraform/azure-waf"
+
+  name_prefix         = var.resource_group
+  resource_group = var.resource_group
+  location            = var.location
+
+  trusted_ips = local.trusted_ips
+  client_ips  = local.client_ips
+
+  policies = {
+    app1 = {
+      access_level = "client"
+
+      bypass = {
+        trusted = true
+        client  = false
+      }
+
+      custom_rules = local.my_custom_rules
+    }
+
+
+    app2 = {
+      access_level = "public"
+
+      bypass = {
+        trusted = true
+        client  = false
+      }
+
+      custom_rules = merge(
+        local.geo_rules,
+        local.method_rules,
+        local.endpoint_rules,
+        local.client_bypass_rules
+      )
+    }
+
+    app3 = {
+      access_level = "client"
+
+      trusted_ips = []
+      client_ips  = local.app3_specific_client_ips
+
+      bypass = {
+        trusted = false
+        client  = true
+      }
+    }
+  }
+}
+```
+
+
 ```hcl
 module "azure-waf" {
   source = "../modules/azure-waf"
