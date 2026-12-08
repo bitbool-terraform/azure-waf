@@ -1,13 +1,24 @@
 # Access Modes
 
-|access_level	| Admission policy 
+|access_level	| Admission policy |
 | -------- | ------- |
-| trusted	| Only trusted IPs| 
-| client	| Trusted + client IPs| 
-| georestricted	| Requests originating from explicitly permitted countries| 
-| public	| No automatic source restriction| 
+| `trusted`	| Only trusted IPs| 
+| `client`	| Trusted + client IPs| 
+| `georestricted`	| Requests originating from explicitly permitted countries| 
+| `public`	| No automatic source restriction| 
+
+# Hierarchy
+
+| rules	| description |
+| -------- | ------- |
+|09|Georestricted only|
+|10|IP whitelist or permitted countries|
+|11–19|Optional additional restrictions or exceptions|
+|20|Trusted/client bypass|
+|21–100|project custom rules|
 
 
+*Azure documents that unknown geographic classifications may otherwise be admitted to avoid false positives. Explicit ZZ blocking rule implements our stricter security policy*
 
 
 ```hcl
