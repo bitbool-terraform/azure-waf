@@ -24,6 +24,9 @@ variable "policies" {
   type = map(object({
     access_level = string
 
+    trusted_ips = optional(list(string))
+    client_ips  = optional(list(string))
+
     bypass = optional(object({
       trusted = optional(bool, false)
       client  = optional(bool, false)
@@ -48,14 +51,17 @@ variable "policies" {
     })), {})
   }))
 
-  validation {
-    condition = alltrue([
-      for policy in values(var.policies) :
-      contains(["trusted", "client"], policy.access_level)
-    ])
+validation {
+  condition = alltrue([
+    for policy in values(var.policies) :
+    contains(
+      ["trusted", "client", "public"],
+      policy.access_level
+    )
+  ])
 
-    error_message = "Access level must be 'trusted' or 'client'."
-  }
+  error_message = "Access level must be trusted, client or public."
+}
 
   validation {
     condition = alltrue(flatten([

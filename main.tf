@@ -1,12 +1,16 @@
 resource "azurerm_web_application_firewall_policy" "waf" {
   for_each = var.policies
 
-  name                = "${var.name_prefix}-${each.key}"
+  name                = "${var.name_prefix}-WAF-${each.key}"
   resource_group_name = var.resource_group
   location            = var.location
 
   # Access control
-  custom_rules {
+dynamic "custom_rules" {
+
+  for_each = each.value.access_level != "public" ? [1] : []
+
+  content {
     name      = "BlockUnauthorizedIPs"
     priority  = 10
     rule_type = "MatchRule"
@@ -22,6 +26,7 @@ resource "azurerm_web_application_firewall_policy" "waf" {
       match_values       = local.allowed_ips[each.key]
     }
   }
+}
 
   # Optional WAF bypass
   dynamic "custom_rules" {
@@ -83,11 +88,18 @@ resource "azurerm_web_application_firewall_policy" "waf" {
   }
 
   # WAF settings
-  policy_settings {
-    enabled            = true
-    mode               = "Prevention"
-    request_body_check = true
-  }
+policy_settings {
+  enabled                          = true
+  mode                             = "Prevention"
+
+  request_body_check               = true
+  request_body_enforcement         = true
+  request_body_inspect_limit_in_kb = 128
+  max_request_body_size_in_kb      = 128
+
+  file_upload_limit_in_mb          = 100
+  file_upload_enforcement          = true
+}
 
   managed_rules {
     managed_rule_set {
@@ -96,10 +108,14 @@ resource "azurerm_web_application_firewall_policy" "waf" {
     }
   }
 
-  lifecycle {
-    precondition {
-      condition     = length(local.allowed_ips[each.key]) > 0
-      error_message = "Policy '${each.key}' has no authorized IPs."
-    }
+lifecycle {
+  precondition {
+    condition = (
+      each.value.access_level == "public"
+      || length(local.allowed_ips[each.key]) > 0
+    )
+
+    error_message = "Policy '${each.key}' has no authorized IPs."
   }
+}
 }

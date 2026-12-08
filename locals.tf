@@ -1,21 +1,39 @@
 locals {
+
+  # Use policy-specific IPs if provided.
+  # Otherwise inherit the module-level IPs.
+
+  trusted_ips = {
+    for name, policy in var.policies :
+    name => coalesce(policy.trusted_ips, var.trusted_ips)
+  }
+
+  client_ips = {
+    for name, policy in var.policies :
+    name => coalesce(policy.client_ips, var.client_ips)
+  }
+
+  # IPs permitted to access a private application.
+
   allowed_ips = {
     for name, policy in var.policies :
 
     name => distinct(concat(
-      var.trusted_ips,
-      policy.access_level == "client" ? var.client_ips : []
+      local.trusted_ips[name],
+      policy.access_level == "client" ? local.client_ips[name] : []
     ))
   }
+
+  # IPs that bypass managed WAF inspection.
 
   bypass_ips = {
     for name, policy in var.policies :
 
     name => distinct(concat(
-      policy.bypass.trusted ? var.trusted_ips : [],
+      policy.bypass.trusted ? local.trusted_ips[name] : [],
 
-      policy.access_level == "client" && policy.bypass.client
-      ? var.client_ips : []
+      policy.access_level != "trusted" && policy.bypass.client
+      ? local.client_ips[name] : []
     ))
   }
 }
