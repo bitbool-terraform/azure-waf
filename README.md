@@ -91,7 +91,7 @@ module "azure-waf" {
 
   policies = {
 
-    superset = {
+    app0 = {
       access_level = "client"
 
       bypass = {
@@ -102,13 +102,13 @@ module "azure-waf" {
       custom_rules = {
 
         50 = {
-          name   = "BypassDashboardFilters"
+          name   = "BypassData"
           action = "Allow"
 
           match_conditions = [
             {
               operator     = "Equal"
-              match_values = ["/api/v1/chart/data"]
+              match_values = ["/api/v1/data"]
 
               match_variables = [{
                 variable_name = "RequestUri"
@@ -127,7 +127,7 @@ module "azure-waf" {
       }
     }
 
-    grafana = {
+    app1 = {
       access_level = "trusted"
 
       bypass = {
