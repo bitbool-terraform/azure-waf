@@ -18,7 +18,7 @@
 |21–100|project custom rules|
 
 
-*Azure documents that unknown geographic classifications may otherwise be admitted to avoid false positives. Explicit ZZ blocking rule implements our stricter security policy*
+**Azure documents that unknown geographic classifications may otherwise be admitted to avoid false positives. Explicit ZZ blocking rule implements our stricter security policy**
 
 
 ```hcl
@@ -81,7 +81,7 @@ module "azure-waf" {
 }
 ```
 
-```
+```hcl
 app1 = {
   access_level = "georestricted"
 
