@@ -24,6 +24,9 @@ variable "policies" {
   type = map(object({
     access_level = string
 
+    geo_allowed_countries = optional(list(string), [])
+    geo_exempt_known_ips  = optional(bool, false)
+
     trusted_ips = optional(list(string))
     client_ips  = optional(list(string))
 
@@ -54,13 +57,10 @@ variable "policies" {
 validation {
   condition = alltrue([
     for policy in values(var.policies) :
-    contains(
-      ["trusted", "client", "public"],
-      policy.access_level
-    )
+    contains(["trusted", "client", "georestricted", "public"], policy.access_level)
   ])
 
-  error_message = "Access level must be trusted, client or public."
+  error_message = "Access level must be trusted, client, georestricted or public."
 }
 
   validation {
@@ -73,4 +73,19 @@ validation {
 
     error_message = "Custom priorities must be 11-19 or 21-100."
   }
+
+validation {
+  condition = alltrue([
+    for policy in values(var.policies) :
+    policy.access_level != "georestricted" || (
+      length(policy.geo_allowed_countries) > 0 &&
+      alltrue([
+        for country in policy.geo_allowed_countries :
+        can(regex("^[A-Z]{2}$", country)) && country != "ZZ"
+      ])
+    )
+  ])
+
+  error_message = "Georestricted policies require a non-empty list of uppercase country codes, excluding ZZ."
+}  
 }

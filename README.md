@@ -1,3 +1,15 @@
+# Access Modes
+
+|access_level	| Admission policy 
+| -------- | ------- |
+| trusted	| Only trusted IPs| 
+| client	| Trusted + client IPs| 
+| georestricted	| Requests originating from explicitly permitted countries| 
+| public	| No automatic source restriction| 
+
+
+
+
 ```hcl
 module "azure-waf" {
   source = "../modules/azure-waf"
@@ -54,6 +66,20 @@ module "azure-waf" {
         trusted = true
       }
     }
+  }
+}
+```
+
+```
+app1 = {
+  access_level = "georestricted"
+
+  geo_allowed_countries = ["GR"]
+  geo_exempt_known_ips  = true
+
+  bypass = {
+    trusted = false
+    client  = false
   }
 }
 ```
