@@ -2,6 +2,8 @@
 
 | Version    | Changes |
 | -------- | ------- |
+| v2.1.0  | Added lets encrypt. |
+| v2.0.0  | Converted to single policy object. |
 | v1.2.0  | Added tags. |
 | v1.1.0  | Added georestricted access modes. |
 | v1.0.0  | Basic Working. |
