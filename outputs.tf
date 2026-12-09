@@ -1,8 +1,7 @@
-output "policy_ids" {
-  description = "Map of WAF policy names to their Azure resource IDs."
+output "id" {
+  value = azurerm_web_application_firewall_policy.waf.id
+}
 
-  value = {
-    for name, policy in azurerm_web_application_firewall_policy.waf :
-    name => policy.id
-  }
+output "name" {
+  value = azurerm_web_application_firewall_policy.waf.name
 }

@@ -1,4 +1,4 @@
-variable "name_prefix" {
+variable "name" {
   type = string
 }
 
@@ -24,8 +24,8 @@ variable "client_ips" {
   default = []
 }
 
-variable "policies" {
-  type = map(object({
+variable "policy" {
+  type = object({
     access_level = string
 
     geo_allowed_countries = optional(list(string), [])
@@ -56,40 +56,38 @@ variable "policies" {
         }))
       }))
     })), {})
-  }))
-
-validation {
-  condition = alltrue([
-    for policy in values(var.policies) :
-    contains(["trusted", "client", "georestricted", "public"], policy.access_level)
-  ])
-
-  error_message = "Access level must be trusted, client, georestricted or public."
-}
+  })
 
   validation {
-    condition = alltrue(flatten([
-      for policy in values(var.policies) : [
-        for priority in keys(policy.custom_rules) :
-        can(regex("^(1[1-9]|2[1-9]|[3-9][0-9]|100)$", priority))
-      ]
-    ]))
+    condition = contains(
+      ["trusted", "client", "georestricted", "public"],
+      var.policy.access_level
+    )
+
+    error_message = "Access level must be trusted, client, georestricted or public."
+  }
+
+  validation {
+    condition = alltrue([
+      for priority in keys(var.policy.custom_rules) :
+      can(regex("^(1[1-9]|2[1-9]|[3-9][0-9]|100)$", priority))
+    ])
 
     error_message = "Custom priorities must be 11-19 or 21-100."
   }
 
-validation {
-  condition = alltrue([
-    for policy in values(var.policies) :
-    policy.access_level != "georestricted" || (
-      length(policy.geo_allowed_countries) > 0 &&
-      alltrue([
-        for country in policy.geo_allowed_countries :
-        can(regex("^[A-Z]{2}$", country)) && country != "ZZ"
-      ])
+  validation {
+    condition = (
+      var.policy.access_level != "georestricted" ||
+      (
+        length(var.policy.geo_allowed_countries) > 0 &&
+        alltrue([
+          for country in var.policy.geo_allowed_countries :
+          can(regex("^[A-Z]{2}$", country)) && country != "ZZ"
+        ])
+      )
     )
-  ])
 
-  error_message = "Georestricted policies require a non-empty list of uppercase country codes, excluding ZZ."
-}  
+    error_message = "Georestricted policies require uppercase country codes, excluding ZZ."
+  }
 }
