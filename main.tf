@@ -4,6 +4,41 @@ resource "azurerm_web_application_firewall_policy" "waf" {
   resource_group_name = var.resource_group
   location            = var.location
 
+  # Let's Encrypt HTTP-01 challenge 
+  dynamic "custom_rules" {
+    for_each = var.policy.allow_acme_http_challenge ? [1] : []
+
+    content {
+      name      = "AllowAcmeHttpChallenge"
+      priority  = 5
+      rule_type = "MatchRule"
+      action    = "Allow"
+      enabled   = true
+
+      match_conditions {
+        match_variables {
+          variable_name = "RequestMethod"
+        }
+
+        operator           = "Equal"
+        negation_condition = false
+        match_values       = ["GET"]
+      }
+
+      match_conditions {
+        match_variables {
+          variable_name = "RequestUri"
+        }
+
+        operator           = "Regex"
+        negation_condition = false
+        match_values = [
+          "^/[.]well-known/acme-challenge/[A-Za-z0-9_-]+$"
+        ]
+      }
+    }
+  }
+
   # IP access control
   dynamic "custom_rules" {
     for_each = contains(

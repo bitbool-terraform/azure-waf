@@ -39,6 +39,8 @@ variable "policy" {
       client  = optional(bool, false)
     }), {})
 
+    allow_acme_http_challenge = optional(bool, false)
+
     custom_rules = optional(map(object({
       name    = string
       action  = string
